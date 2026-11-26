@@ -1,0 +1,9 @@
+# documents and results stay local (public documents, but not ours to redistribute)
+data/**/*.pdf
+data/**/*.jpg
+data/**/*.jpeg
+data/**/*.png
+results/
+__pycache__/
+.venv/
+.env

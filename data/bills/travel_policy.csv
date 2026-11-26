@@ -1,0 +1,3 @@
+rule,value
+hotel_max_per_night,150
+flight_classes_allowed,economy;basic;standard;light
