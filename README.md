@@ -2,17 +2,33 @@
 
 Reading business documents with a **local, open vision model** (Qwen3-VL via Ollama, Apache 2.0), on a laptop CPU, with no data leaving the machine.
 
-The design is the same in both parts. The model only **copies** what is printed, field by field, through a JSON schema. **Code** converts numbers and dates, applies the business rules and checks the result. Anything uncertain is **flagged for a person**.
+The design is the same everywhere. The model only **copies** what is printed, field by field, through a JSON schema. **Code** converts numbers and dates, applies the business rules and checks the result. Anything uncertain is **flagged for a person**.
 
-- **Part 1, energy bills** (`part1_bills/`): supplier, period, supply address, totals, charge lines and consumption in kWh. Checks: net + VAT = gross, lines add up to net, period order, invoice date after the period, supplier resolved through master data (the payment bank is never the supplier).
-- **Part 2, supplier order confirmations** (`part2_orders/`): the confirmation is read and compared line by line with our purchase order (`data/orders/purchase_orders.csv`, a stand-in for the ERP). Flags: unknown PO, part not on the PO, partial or extra quantity, price outside tolerance, late delivery, ordered but not confirmed.
+- **Bills** (`bills/`): two kinds of bill. The model first decides the kind from page 1 (`classify.py`: energy, travel or not supported, a fixed list), then the pages are read with that kind's schema.
+  - **Energy** (`energy.py`): supplier, period, supply address, totals, charge lines and consumption in kWh. Checks: net + VAT = gross, lines add up to net, period order, invoice date after the period, supplier resolved through master data (the payment bank is never the supplier).
+  - **Travel** (`travel.py`): train and flight tickets, hotel, taxi and car rental receipts. The travel mode (rail, air, hotel, taxi, car) is decided by code from what is printed, not by the model. The traveller's name is never read. Checks: journey legs complete, check-in before check-out, nights printed match the dates, then the travel policy (`data/bills/travel_policy.csv`: hotel price per night, flight class).
+- **Orders** (`orders/`): supplier order confirmations, read and compared line by line with our purchase order (`data/orders/purchase_orders.csv`, a stand-in for the ERP). Flags: unknown PO, part not on the PO, partial or extra quantity, price outside tolerance, late delivery, ordered but not confirmed.
+
+```
+run.py            runs bills or orders, saves one JSON per document
+app.py            review screen (Streamlit)
+common/reading.py page images, one model call per page, merging pages, parsing numbers and dates
+bills/            classify.py, energy.py, travel.py
+orders/           order.py
+data/bills/       documents.csv, suppliers.csv, travel_policy.csv
+data/orders/      documents.csv, purchase_orders.csv
+```
 
 ## Run
     python -m venv .venv && source .venv/bin/activate
     pip install ollama pydantic pymupdf pillow
     ollama pull qwen3-vl:4b-instruct        # or qwen3-vl:8b-instruct
-    python run.py bills  <pages of one bill...>
-    python run.py orders <confirmation.pdf> [--model qwen3-vl:8b-instruct]
+    python run.py bills  <pages of one bill...> [--pages 1,2] [--model qwen3-vl:8b-instruct]
+    python run.py orders <confirmation.pdf>
+    python run.py bills  --all              # every document in data/bills/documents.csv
+
+`documents.csv` columns: `doc_id,files,pages,expected_kind` (files separated by `;`, paths relative to the data folder;
+`expected_kind` is optional and, for bills, measures the kind decision: `summary.md` reports how many were right).
 
 Results go to `results/<part>_<model>_<time>/`: one JSON per document plus `summary.md`.
 Documents are public samples and are not committed; `purchase_orders.csv` is a hand-made test fixture with deliberately planted differences.
@@ -21,15 +37,16 @@ Documents are public samples and are not committed; `purchase_orders.csv` is a h
     pip install streamlit
     streamlit run app.py
 
-One screen per document: the original pages, the steps the pipeline went through (model read, values parsed in code,
-checks on the document, match against master data or the purchase order), the extracted values, and the person's
+One screen per document: the original pages, the steps the pipeline went through (for bills, the kind the model decided;
+model read, values parsed in code, checks on the document, match against master data, the travel policy or the purchase order), the extracted values, and the person's
 decision (approve, approve with corrections, reject). Decisions are logged to `results/decisions.csv`; the Metrics tab
-computes straight-through rate, override rate, review time and the fields people correct most. The screen never calls
+computes straight-through rate, override rate, review time, the fields people correct most and, for bills, how often
+the kind was right (the kind is an editable field: a person correcting it counts as a wrong decision). The screen never calls
 the model: it reads the results written by `run.py`, so it is instant even though the model takes minutes per page on CPU.
 
 ## Results so far (laptop CPU, no GPU)
 
-**Part 1: a 3-page Italian district-heating bill**
+**Energy bill: a 3-page Italian district-heating bill**
 
 | | qwen3-vl:4b-instruct | qwen3-vl:8b-instruct |
 |---|---|---|
@@ -38,8 +55,11 @@ the model: it reads the results written by `run.py`, so it is instant even thoug
 | Consumption 309 kWh | correct (after a unit rule) | missed |
 | Time per new page | ~5 min | ~7.5 min |
 
-**Part 2: a public 3M order confirmation (1 dense page)**
+**Order confirmation: a public 3M example (one dense, annotated page)**
 - 4b: supplier, order date, number of lines and the first delivery date correct; PO number misread (digits dropped) and a placeholder part number invented. The PO lookup failed, so the case stopped for a person: nothing was wrongly matched.
+- 8b (161 s): supplier and order date correct; PO number and each part number one digit off; quantities and prices not read. Again the PO lookup failed and the case went to a person.
+
+**Travel bills:** first runs in progress.
 
 ## What I learned
 - A consistent total is not a correct total: checks must look at the whole document.
@@ -53,3 +73,5 @@ the model: it reads the results written by `run.py`, so it is instant even thoug
 - Higher image resolution for dense pages; compare 4b and 8b on more documents.
 - A rule for duplicate or placeholder lines; supplier-to-customer part number mapping.
 - A labelled set of documents with field-level scoring.
+- Shipping documents: compare a commercial invoice with its packing list (two documents checked against each other, not against a record).
+- Test whether showing the model the field descriptions (in the prompt, not only as the output format) improves the reads.
