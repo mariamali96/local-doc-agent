@@ -1,6 +1,31 @@
-po_number,line,part_number,description,quantity,unit_price,currency,requested_date
-0904172877,1,20657,FILTRETE filter 14x20x1,150,14.85,USD,2017-08-21
-0904172877,2,20664,FILTRETE filter 14x25x1,132,14.50,USD,2017-08-21
-0904172877,3,20671,FILTRETE filter 18x20x1,60,,USD,
-0904172877,4,20678,FILTRETE filter 12x25x1,84,14.18,USD,2017-09-18
-0904172877,5,20685,FILTRETE filter 16x25x1,24,13.90,USD,2017-09-18
+po_number,supplier,line,part_number,description,quantity,unit,unit_price,currency,requested_date,priority,incoterms
+0904172877,3M Company,1,20657,FILTRETE filter 14x20x1,150,EA,14.85,USD,2017-08-21,,
+0904172877,3M Company,2,20664,FILTRETE filter 14x25x1,132,EA,14.50,USD,2017-08-21,,
+0904172877,3M Company,3,20671,FILTRETE filter 18x20x1,60,EA,,USD,,,
+0904172877,3M Company,4,20678,FILTRETE filter 12x25x1,84,EA,14.18,USD,2017-09-18,,
+0904172877,3M Company,5,20685,FILTRETE filter 16x25x1,24,EA,13.90,USD,2017-09-18,,
+0904172807,Ferrum Fasteners Ltd,1,FF-M12-60,Hex bolt M12 x 60,400,EA,0.29,GBP,2017-08-28,,
+4500210001,Adriafilt S.r.l.,1,AF-1020,Oil filter element,40,PC,18.50,EUR,2026-01-12,,
+4500210001,Adriafilt S.r.l.,2,AF-1044,Fuel filter cartridge,25,PC,22.90,EUR,2026-01-12,,
+4500210001,Adriafilt S.r.l.,3,AF-2210,Air filter panel,10,PC,64.00,EUR,2026-01-19,,
+4500210002,Nordlager GmbH,1,NL-6316-2Z,Deep groove ball bearing 6316-2Z,12,PC,96.40,EUR,2026-01-08,,
+4500210002,Nordlager GmbH,2,NL-NU2224,Cylindrical roller bearing NU 2224,2,PC,1240.00,EUR,2026-01-22,,
+4500210002,Nordlager GmbH,3,NL-SR-35,Shaft seal ring 35 mm,30,PC,7.80,EUR,2026-01-08,,
+4500210003,Baltic Seal Oy,1,BS-OR-4918,O-ring kit cylinder head,25,PC,31.60,EUR,2026-01-12,,
+4500210003,Baltic Seal Oy,2,BS-GK-220,Gasket exhaust manifold,40,PC,12.75,EUR,2026-01-12,,
+4500210004,Valvotec S.p.A.,1,VT-PRV-25,Pressure relief valve DN25,6,PC,412.00,EUR,2026-01-15,,
+4500210004,Valvotec S.p.A.,2,VT-DV-10,Directional valve,4,PC,688.50,EUR,2026-01-15,,
+4500210005,Ferrum Fasteners Ltd,1,FF-M16-80,Hex bolt M16 x 80 8.8,500,PC,0.42,GBP,2026-01-20,,
+4500210005,Ferrum Fasteners Ltd,2,FF-N16,Hex nut M16,500,PC,0.11,GBP,2026-01-20,,
+4500210005,Ferrum Fasteners Ltd,3,FF-W16,Flat washer M16,1000,PC,0.04,GBP,2026-01-20,,
+4500210006,Hydrolux AB,1,HX-HOSE-12,Hydraulic hose 1/2in per metre,100,m,9.40,EUR,2026-01-26,,
+4500210006,Hydrolux AB,2,HX-FIT-12,Hose fitting 1/2in,60,PC,3.85,EUR,2026-01-26,,
+4500210007,Turbotecnica Adriatica S.r.l.,1,TA-NR-0412,"Nozzle ring, turbocharger",1,PC,2980.00,EUR,2026-01-14,vessel down,FCA
+4500210007,Turbotecnica Adriatica S.r.l.,2,TA-BB-088,"Bearing bush set, turbocharger",2,PC,415.00,EUR,2026-01-14,,FCA
+4500210008,Injecta Systems GmbH,1,IJ-4471,Injection nozzle,12,PC,148.00,EUR,2026-01-21,,FCA
+4500210008,Injecta Systems GmbH,2,IJ-2290,Fuel pump plunger and barrel,4,PC,512.00,EUR,2026-01-21,,FCA
+4500210009,Kolvring Marine AB,1,KR-PR-460,"Piston ring, compression",24,PC,38.50,EUR,2026-01-20,,FCA
+4500210009,Kolvring Marine AB,2,KR-CL-460,Cylinder liner,2,PC,3150.00,EUR,2026-01-20,,FCA
+4500210010,Meridian Marine Trading FZE,1,MM-IV-32,Inlet valve,16,PC,186.00,USD,2026-01-23,,FCA
+4500210010,Meridian Marine Trading FZE,2,MM-XV-32,Exhaust valve,16,PC,214.00,USD,2026-01-23,,FCA
+4500210010,Meridian Marine Trading FZE,3,MM-VS-32,Valve spring,32,PC,12.40,USD,2026-01-23,,FCA

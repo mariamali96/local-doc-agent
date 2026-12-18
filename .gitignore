@@ -7,3 +7,5 @@ results/
 __pycache__/
 .venv/
 .env
+*.txt
+static/

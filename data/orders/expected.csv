@@ -1,0 +1,11 @@
+doc_id,file,supplier_name,confirmation_number,customer_po_number,order_date,currency,total,incoterms,planted,must_flag
+OC1,synthetic/OC1.pdf,Adriafilt S.r.l.,CO-2026-0141,4500210001,2026-01-05,EUR,1952.50,,none: everything as ordered (should go straight through),
+OC2,synthetic/OC2.pdf,Nordlager GmbH,AB 7731045,4500210002,2026-01-06,EUR,3629.20,,line 1 partial quantity (8 of 12); line 2 price +5.8% and 14 days late,quantity 8 confirmed;price 1312;NL-NU2224: delivery 2026-02-05
+OC3,synthetic/OC3.pdf,Baltic Seal Oy,OA-55120,4500210003,2026-01-07,EUR,1314.00,,"superseded part: BS-GK-221 confirmed as replacement for ordered BS-GK-220, at +2.7%",replacement for ordered BS-GK-220;price 13.1
+OC4,synthetic/OC4.pdf,Valvotec S.p.A.,OV/26/0088,4500210040,2026-01-08,EUR,5226.00,,PO number printed as 4500210040 (our PO is 4500210004): must not be matched to a wrong PO; scanned look,4500210040 not found
+OC5,synthetic/OC5.pdf,Ferrum Fasteners Ltd,SO-204417,4500210005,2026-01-08,GBP,305.00,,line 3 14 days late; UK dates (day first); thousands separator in a quantity,FF-W16: delivery 2026-02-03
+OC6,synthetic/OC6.pdf,Hydrolux AB,HX-90311,4500210006,2026-01-09,EUR,1171.00,,"split delivery: line 1 in two parts, the second (40 m) 14 days late; the schedule must not become extra lines",40 on 2026-02-09
+OC7,synthetic/OC7.pdf,Turbotecnica Adriatica S.r.l.,TA/2026/0057,4500210007,2026-01-09,EUR,3810.00,FCA,"both lines 2 days late; line 1 is for a vessel that is down (urgent), line 2 is stock",URGENT (vessel down): part TA-NR-0412;part TA-BB-088: delivery 2026-01-16
+OC8,synthetic/OC8.pdf,Injecta Systems GmbH,AB 2026-0318,4500210008,2026-01-09,EUR,3860.00,EXW,ordered IJ-4471 superseded by IJ-4471A at +2.0%; delivery terms EXW instead of FCA,replacement for ordered IJ-4471;price 151;incoterms EXW
+OC9,synthetic/OC9.pdf,Kolvring Marine AB,KM-26-0077,4500210009,2026-01-10,EUR,7224.00,FCA,"line 1 confirmed in sets (3 SET) where 24 single rings were ordered; line 2 split, second liner 28 days late",unit SET confirmed;1 on 2026-02-17
+OC10,synthetic/OC10.pdf,Meridian Marine Trading FZE,MMT-SO-11842,4500210010,2026-01-12,USD,6796.80,FCA,"line 2 exhaust valves of Russian origin: not accepted, stop before receipt; everything else as ordered",country of origin RU

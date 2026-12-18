@@ -76,7 +76,8 @@ def normalise(r: TravelReceipt) -> dict:
         "currency": normalise_currency(r.currency), "total_amount": parse_amount(r.total_amount),
         "vat_amount": parse_amount(r.vat_amount),
         "segments": [{"origin": s.origin, "destination": s.destination, "date": parse_date(s.date),
-                      "carrier": s.carrier, "travel_class": s.travel_class} for s in r.segments],
+                      "carrier": s.carrier, "travel_class": s.travel_class} for s in r.segments
+                     if s.origin or s.destination or s.date],
     }
 
 
@@ -122,10 +123,30 @@ def checks(row: dict) -> List[str]:
         per_night = row["total_amount"] / row["nights"]
         if per_night > max_night:
             p.append(f"policy: hotel {per_night:.2f} per night, limit {max_night:g}")
-    allowed = [c.strip().lower() for c in policy.get("flight_classes_allowed", "").split(";") if c.strip()]
-    if row["mode"] == "air" and allowed:
-        for n, s in enumerate(row["segments"], 1):
-            cls = (s["travel_class"] or "").lower()
-            if cls and not any(a in cls for a in allowed):
-                p.append(f"policy: leg {n} flown in '{s['travel_class']}', allowed: {', '.join(allowed)}")
+    # classes are named in many ways (TURISTA, Q, LEISURE+...): flag only names that are clearly not allowed
+    for mode, rule in (("air", "flight_classes_not_allowed"), ("rail", "rail_classes_not_allowed")):
+        banned = [c.strip().lower() for c in policy.get(rule, "").split(";") if c.strip()]
+        if row["mode"] == mode and banned:
+            for n, s in enumerate(row["segments"], 1):
+                cls = (s["travel_class"] or "").lower()
+                hit = next((b for b in banned if b in cls), None)
+                if hit:
+                    p.append(f"policy: leg {n} in '{s['travel_class']}', not allowed ({hit})")
+    taxi_max = parse_amount(policy.get("taxi_max"))
+    if row["mode"] == "taxi" and taxi_max and row["total_amount"] and row["total_amount"] > taxi_max:
+        p.append(f"policy: taxi {row['total_amount']:g}, limit {taxi_max:g}")
+    car_max = parse_amount(policy.get("car_max_per_day"))
+    if row["mode"] == "car" and car_max and row["total_amount"]:
+        if not (row["start_date"] and row["end_date"]):
+            p.append("policy: rental days unknown, the per-day limit could not be checked")
+        else:
+            days = max(1, (date.fromisoformat(row["end_date"]) - date.fromisoformat(row["start_date"])).days)
+            if row["total_amount"] / days > car_max:
+                p.append(f"policy: car rental {row['total_amount'] / days:.2f} per day, limit {car_max:g}")
+    min_ahead = parse_amount(policy.get("flight_min_days_ahead"))
+    first_leg = next((s["date"] for s in row["segments"] if s["date"]), None)
+    if row["mode"] == "air" and min_ahead is not None and row["issue_date"] and first_leg:
+        ahead = (date.fromisoformat(first_leg) - date.fromisoformat(row["issue_date"])).days
+        if ahead < min_ahead:
+            p.append(f"policy: flight booked {ahead} days before departure, minimum {min_ahead:g}")
     return p

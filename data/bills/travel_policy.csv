@@ -1,3 +1,7 @@
 rule,value
 hotel_max_per_night,150
-flight_classes_allowed,economy;basic;standard;light
+flight_classes_not_allowed,business;first;première;premiere;prima classe
+rail_classes_not_allowed,1st;first;1. klasse;1.klasse;classe 1;1a classe;1ª;prima;première;preferente;club;business
+taxi_max,60
+car_max_per_day,90
+flight_min_days_ahead,7

@@ -90,8 +90,22 @@ def merge_pages(results: List[BaseModel], schema: Type[BaseModel], list_field: s
         merged[field] = values[0] if values else None
         if field in checked and len(set(values)) > 1:
             conflicts.append(f"{field}: pages disagree {sorted(set(values))}")
-    # list items: all pages' items, in page order
-    merged[list_field] = [item for r in results for item in getattr(r, list_field)]
+    # list items: all pages' items, in page order, without exact repeats (a summary page and a detail page
+    # often print the same line). The schema limits each page's list; if the pages together are over the
+    # limit, the first ones are kept and a person is told, instead of the whole document failing.
+    items, seen = [], set()
+    for r in results:
+        for item in getattr(r, list_field):
+            key = item.model_dump_json()
+            if key not in seen:
+                seen.add(key)
+                items.append(item)
+    limit = next((m.max_length for m in schema.model_fields[list_field].metadata
+                  if getattr(m, "max_length", None)), None)
+    if limit and len(items) > limit:
+        conflicts.append(f"{len(items)} {list_field.replace('_', ' ')} read across the pages, only the first {limit} kept")
+        items = items[:limit]
+    merged[list_field] = items
     return schema.model_validate(merged), conflicts
 
 
@@ -113,6 +127,20 @@ def parse_amount(text: Optional[str]) -> Optional[float]:
         return float(t)
     except ValueError:
         return None
+
+
+def readings(text: Optional[str]) -> List[float]:
+    """'4.308' can be 4.308 or 4308, '1,000' can be 1000 or 1.0: one separator before exactly 3 digits is
+    ambiguous. Every possible reading is returned; something else on the document decides which one is meant."""
+    first = parse_amount(text)
+    if first is None:
+        return []
+    digits = "".join(ch for ch in (text or "") if ch.isdigit() or ch in ",.")
+    seps = [ch for ch in digits if ch in ",."]
+    if len(seps) == 1 and len(digits.split(seps[0])[1]) == 3:
+        head, tail = digits.split(seps[0])
+        return sorted({float(head + tail), float(f"{head}.{tail}")})
+    return [first]
 
 
 CURRENCIES = {"eur": "EUR", "euro": "EUR", "€": "EUR", "sek": "SEK", "kr": "SEK", "gbp": "GBP",
@@ -149,10 +177,14 @@ def _parse_date(text: Optional[str], month_first: bool) -> Optional[str]:
         y, mo, d = m.groups()
     else:
         m = re.search(r"(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})", text)
-        if not m:
-            return None
-        a, b, y = m.groups()
-        mo, d = (a, b) if month_first else (b, a)
+        if m:
+            a, b, y = m.groups()
+            mo, d = (a, b) if month_first else (b, a)
+        else:
+            named = _named_month_date(text)
+            if not named:
+                return None
+            d, mo, y = named
         if len(y) == 2:
             y = "20" + y
     try:
@@ -160,3 +192,32 @@ def _parse_date(text: Optional[str], month_first: bool) -> Optional[str]:
         return date(int(y), int(mo), int(d)).isoformat()
     except ValueError:
         return None
+
+
+# month names and abbreviations in the languages of our documents (en, de, it, fr, es, nl)
+MONTHS = {
+    1: ("january", "januar", "jänner", "jän", "gennaio", "gen", "janvier", "janv", "enero", "ene", "januari", "jan"),
+    2: ("february", "februar", "febbraio", "février", "fevrier", "févr", "febrero", "februari", "feb"),
+    3: ("march", "märz", "maerz", "mär", "mrz", "marzo", "mars", "maart", "mrt", "mar"),
+    4: ("april", "aprile", "avril", "avr", "abril", "abr", "apr"),
+    5: ("may", "mai", "maggio", "mag", "mayo", "mei"),
+    6: ("june", "juni", "giugno", "giu", "juin", "junio", "jun"),
+    7: ("july", "juli", "luglio", "lug", "juillet", "juil", "julio", "jul"),
+    8: ("august", "agosto", "ago", "août", "aout", "augustus", "aug"),
+    9: ("september", "settembre", "set", "septembre", "sept", "septiembre", "sep"),
+    10: ("october", "oktober", "ottobre", "ott", "octobre", "octubre", "okt", "oct"),
+    11: ("november", "novembre", "noviembre", "nov"),
+    12: ("december", "dezember", "dicembre", "dic", "décembre", "decembre", "déc", "diciembre", "dez", "dec"),
+}
+MONTH_WORDS = sorted(((w, n) for n, ws in MONTHS.items() for w in ws), key=lambda x: -len(x[0]))
+
+
+def _named_month_date(text: str):
+    """'24 augustus 2014', 'Do., 23. Jän. 2025', '16ENE10', '01.Jul 2016', '17-Aug-14' -> (day, month, year).
+    No year printed ('26JUL') -> None: a date without a year is not guessed."""
+    m = re.search(r"(\d{1,2})[°º]?[\s.\-]*([^\W\d_]+)\.?[\s.,\-]*(\d{4}|\d{2})(?!\d)", text.lower())
+    if not m:
+        return None
+    day, word, year = m.groups()
+    month = next((n for w, n in MONTH_WORDS if word == w or (len(word) > len(w) and word.startswith(w))), None)
+    return (day, str(month), year) if month else None

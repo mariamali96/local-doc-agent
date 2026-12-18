@@ -57,6 +57,10 @@ PROMPT = (
 )
 
 TO_KWH = {"kwh": 1.0, "mwh": 1000.0, "gj": 277.778, "mj": 0.277778}
+# units written out in full on some bills
+UNIT_NAMES = {"kilowattstunden": "kwh", "kilowattstunde": "kwh", "kilowattora": "kwh", "kilowattore": "kwh",
+              "megawattstunden": "mwh", "megawattstunde": "mwh", "megawattora": "mwh", "megawattore": "mwh",
+              "gigajoule": "gj", "megajoule": "mj"}
 BANK_WORDS = ("bank", "banco", "banca", "banque", "sparkasse", "unicredit", "intesa", "bnp")
 
 
@@ -92,6 +96,7 @@ def normalise(bill: EnergyBill) -> dict:
         qty, unit = parse_amount(item.quantity), (item.unit or "").lower().replace(" ", "").replace("³", "3")
         if "/" in unit:  # rule: "EUR/kWh" is the price unit, so the quantity is in kWh
             unit = unit.split("/")[-1]
+        unit = UNIT_NAMES.get(unit.rstrip(":."), unit.rstrip(":."))
         lines.append({"description": item.description, "quantity": qty, "unit": item.unit,
                       "kwh": round(qty * TO_KWH[unit], 3) if qty is not None and unit in TO_KWH else None,
                       "amount": parse_amount(item.amount)})
@@ -125,8 +130,8 @@ def checks(row: dict) -> List[str]:
     amounts = [l["amount"] for l in lines if l["amount"] is not None]
     if amounts and net is not None and abs(round(sum(amounts), 2) - net) > 0.02:
         p.append(f"line amounts add up to {sum(amounts):.2f}, but net is {net}")
-    if not any(l["kwh"] is not None for l in lines):
+    if not any(l["kwh"] is not None for l in lines) and row.get("kwh_total") is None:
         p.append("no consumption in kWh found (spend-based only, or a unit that needs a conversion factor)")
     if row["supplier_source"].startswith("read by model"):
-        p.append(f"supplier '{row['supplier_name']}' not in master data: a person confirms it")
+        p.append(f"master data: supplier '{row['supplier_name']}' not found, a person confirms it")
     return p

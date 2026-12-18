@@ -1,2 +1,20 @@
-name,domain
-Iren Mercato S.p.A.,irenlucegas.it
+supplier_id,name,domain,country
+S001,Iren Mercato S.p.A.,irenlucegas.it,IT
+S002,è nostra Soc. Coop.,enostra.it,IT
+S003,Hertener Stadtwerke GmbH,hertener-stadtwerke.de,DE
+S004,Stadtwerke Dinslaken GmbH,stadtwerke-dinslaken.de,DE
+S005,TEAG Thüringer Energie AG,teag.de,DE
+S006,Stadtwerke Bamberg Energie- und Wasserversorgungs GmbH,stadtwerke-bamberg.de,DE
+S007,Eneco,eneco.nl,NL
+S008,Essent,essent.nl,NL
+S009,E.ON Energie Nederland,eon.nl,NL
+S010,EDF,edf.fr,FR
+S011,Východoslovenská energetika (VSE),vse.sk,SK
+S012,SPP,spp.sk,SK
+S013,Stredoslovenská energetika (SSE),sse.sk,SK
+S014,Fortum,fortum.pl,PL
+S015,Energie AG Oberösterreich,energieag.at,AT
+S016,Wien Energie GmbH,wienenergie.at,AT
+S017,Mälarenergi AB,malarenergi.se,SE
+S018,ewz Elektrizitätswerk der Stadt Zürich,ewz.ch,CH
+S019,ENGIE Electrabel,engie.be,BE
